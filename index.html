@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russian Lyceum Oxford | Bilingual Education</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'lyceum-blue': '#0a3b88',
+                        'lyceum-gold': '#cda631', /* New refined academic accent */
+                        'lyceum-green': '#00b140', /* Kept for specific iconography if needed */
+                        'lyceum-vellum': '#F9F7F3', /* Academic warm tone */
+                        'lyceum-vellum-dark': '#EBE6DC'
+                    },
+                    boxShadow: {
+                        'soft': '0 20px 40px -15px rgba(0,0,0,0.08)',
+                        'hover': '0 30px 60px -15px rgba(10,59,136,0.15)', /* Shifted shadow to blue base */
+                        'inner-soft': 'inset 0 2px 20px rgba(0,0,0,0.03)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Core Reset & Elegance */
+        body {
+            background-color: #ffffff;
+            overflow-x: hidden;
+            color: #1a1a1a;
+        }
+
+        /* Nav Link Underline Animation */
+        .nav-link {
+            position: relative;
+            display: inline-block;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            display: block;
+            margin-top: 6px;
+            right: 0;
+            background: #0a3b88;
+            transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Ambient Boat Element */
+        #sailing-boat {
+            position: fixed;
+            width: 140px; 
+            pointer-events: none;
+            z-index: 45; 
+            will-change: transform, filter;
+            transition: filter 0.5s ease; 
+        }
+
+        /* The Canvas for the Wake */
+        #boat-trail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 44; 
+        }
+        
+        /* Accordion Transitions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+        .accordion-content.active {
+            opacity: 1;
+        }
+        
+        /* Plus/Minus Icon Animation */
+        .acc-icon-h, .acc-icon-v {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, background-color 0.4s ease;
+            transform-origin: center;
+        }
+        .accordion-button.active .acc-icon-v {
+            transform: rotate(90deg);
+            opacity: 0;
+        }
+        .accordion-button.active .acc-icon-h {
+            transform: rotate(180deg);
+            background-color: #cda631; /* Gold when active */
+        }
+
+        /* Refined Global Image Masking (Warm/Archival Matte) */
+        .lyceum-image-mask {
+            /* Less muddy than before, clean matte look */
+            filter: grayscale(30%) sepia(12%) contrast(1.02) brightness(0.97);
+            transition: all 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: scale(1);
+        }
+        .group:hover .lyceum-image-mask {
+            /* Reverts to full vibrant color and sharpens on hover */
+            filter: grayscale(0%) sepia(0%) contrast(1) brightness(1);
+            transform: scale(1.03);
+        }
+
+        /* Custom Marquee Track */
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+        }
+        
+        .gallery-image {
+            transition: filter 0.5s ease, transform 0.5s ease;
+            filter: grayscale(15%);
+        }
+        .gallery-image:hover {
+            filter: grayscale(0%);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="antialiased relative selection:bg-lyceum-blue selection:text-white">
+
+    <!-- The Wake Canvas Layer -->
+    <canvas id="boat-trail"></canvas>
+
+    <!-- The Sailing Boat Animation Element -->
+    <img id="sailing-boat" src="https://res.cloudinary.com/dp3g7dyx9/image/upload/v1774169121/logo_traced_no_white_filling_nxxhyj.png" alt="Sailing Boat Background">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-[#F9F7F3]/90 backdrop-blur-md border-b border-gray-200/50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex justify-between items-center h-24">
+                <a href="#" class="flex-shrink-0 flex items-center gap-3 group">
+                    <!-- mix-blend-multiply marries the logo to the vellum background physically -->
+                    <img class="h-16 w-auto transition-transform duration-700 ease-out group-hover:scale-105 mix-blend-multiply opacity-95" src="https://res.cloudinary.com/dp3g7dyx9/image/upload/v1774169491/logo_proto_msjvxn.png" alt="Russian Lyceum Oxford Logo">
+                </a>
+
+                <div class="hidden md:flex space-x-8 items-center text-xs font-bold tracking-[0.15em] uppercase text-gray-800">
+                    <a href="#study-format" class="nav-link hover:text-lyceum-blue transition-colors">Format</a>
+                    <a href="#subjects" class="nav-link hover:text-lyceum-blue transition-colors">Subjects</a>
+                    <a href="#gallery" class="nav-link hover:text-lyceum-blue transition-colors">Gallery</a>
+                    <a href="#philosophy" class="nav-link hover:text-lyceum-blue transition-colors">Philosophy</a>
+                    <a href="#contacts" class="nav-link hover:text-lyceum-blue transition-colors">Contacts</a>
+                    <div class="flex space-x-3 border-l border-gray-300 pl-6 ml-2 items-center">
+                        <a href="#" class="text-lyceum-blue font-bold border-b border-lyceum-blue pb-0.5">EN</a>
+                        <span class="text-gray-300 font-light">|</span>
+                        <a href="#" class="text-gray-400 hover:text-lyceum-blue transition-colors pb-0.5">RU</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Academic Vellum/Sandstone Gradient) -->
+    <section class="relative pt-36 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-gradient-to-br from-[#F9F7F3] via-[#F4EFE6] to-[#EBE6DC] z-10">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                
+                <div class="max-w-2xl content-obstacle relative z-10">
+                    <h1 class="text-6xl lg:text-7xl font-serif font-bold text-gray-900 mb-8 leading-[1.1] tracking-tight">
+                        Lyceum
+                    </h1>
+                    <p class="text-lg text-gray-700 mb-10 leading-relaxed font-sans font-light">
+                        Lyceum is an Oxford-based Russian language school for bilingual children aged 2.5 to 14. The school provides an intellectual and creative space for Russian-speaking children that helps them to become fully bilingual through learning about the surrounding world, communication and creativity.
+                    </p>
+                    <!-- Button harmonised to Oxford Blue & Academic Gold -->
+                    <a href="#study-format" class="inline-flex items-center justify-center px-9 py-4 text-xs font-bold tracking-[0.1em] text-white transition-all duration-300 bg-lyceum-blue rounded-full hover:bg-lyceum-gold hover:-translate-y-1 hover:shadow-hover">
+                        FREE TRIAL DAY
+                    </a>
+                </div>
+
+                <div class="relative h-[550px] w-full hidden lg:block content-obstacle">
+                    <!-- Editorial Image Framing with Warm Archival Tint (Ambient blurred orbs removed) -->
+                    <div class="absolute right-0 top-6 w-96 h-96 rounded-full overflow-hidden shadow-soft z-10 group cursor-pointer">
+                        <img src="https://optim.tildacdn.one/tild3361-3963-4234-a665-326434626537/-/format/webp/RG_september_2020156.jpg.webp" class="w-full h-full object-cover lyceum-image-mask" alt="Kids learning">
+                        <div class="absolute inset-0 border-[3px] border-lyceum-blue/80 rounded-full pointer-events-none transition-colors duration-500 group-hover:border-lyceum-blue"></div>
+                    </div>
+                    
+                    <div class="absolute left-8 bottom-4 w-72 h-72 rounded-full overflow-hidden shadow-soft z-20 group cursor-pointer">
+                        <img src="https://optim.tildacdn.one/tild3166-3336-4830-a138-333830383365/-/format/webp/20210515-_MG_7092.jpg.webp" class="w-full h-full object-cover lyceum-image-mask" alt="Kids reading">
+                        <div class="absolute inset-0 border-[3px] border-lyceum-gold/80 rounded-full pointer-events-none transition-colors duration-500 group-hover:border-lyceum-gold"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Study Format Section (Color Zoning: Inverted Oxford Blue - Marked as DARK ZONE) -->
+    <section id="study-format" class="py-24 bg-lyceum-blue relative z-10 scroll-mt-24" data-theme="dark">
+        <div class="max-w-4xl mx-auto px-6 lg:px-8 text-center content-obstacle">
+            <h2 class="text-4xl lg:text-5xl font-serif font-bold text-white mb-8 tracking-tight">Study format</h2>
+            <p class="text-lg text-blue-100 leading-relaxed font-light mb-20 max-w-2xl mx-auto">
+                The lessons take place every Sunday morning and afternoon in groups of 6-12 people. A typical day consists of 4-5 subjects taught in Russian and includes an academic and a creative block.
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12 mb-20">
+                <div class="group cursor-pointer">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-white rounded-[1.5rem] shadow-soft flex items-center justify-center transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-hover">
+                        <svg class="w-9 h-9 text-lyceum-blue transition-transform duration-500 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <h3 class="font-semibold text-blue-50 tracking-wide text-sm uppercase group-hover:text-lyceum-gold transition-colors">Russian</h3>
+                </div>
+                <div class="group cursor-pointer">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-white rounded-[1.5rem] shadow-soft flex items-center justify-center transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-hover">
+                        <!-- Standardized icon color progression for elegance -->
+                        <svg class="w-9 h-9 text-lyceum-blue transition-transform duration-500 group-hover:scale-110 group-hover:text-lyceum-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="font-semibold text-blue-50 tracking-wide text-sm uppercase group-hover:text-lyceum-gold transition-colors">Math</h3>
+                </div>
+                <div class="group cursor-pointer">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-white rounded-[1.5rem] shadow-soft flex items-center justify-center transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-hover">
+                        <svg class="w-9 h-9 text-lyceum-blue transition-transform duration-500 group-hover:scale-110 group-hover:text-lyceum-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h3 class="font-semibold text-blue-50 tracking-wide text-sm uppercase group-hover:text-lyceum-gold transition-colors">Science</h3>
+                </div>
+                <div class="group cursor-pointer">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-white rounded-[1.5rem] shadow-soft flex items-center justify-center transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-hover">
+                        <svg class="w-9 h-9 text-lyceum-blue transition-transform duration-500 group-hover:scale-110 group-hover:text-lyceum-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                    </div>
+                    <h3 class="font-semibold text-blue-50 tracking-wide text-sm uppercase group-hover:text-lyceum-gold transition-colors">Art & Drama</h3>
+                </div>
+            </div>
+
+            <a href="#subjects" class="inline-flex items-center text-sm font-bold tracking-[0.1em] text-white hover:text-lyceum-gold transition-colors uppercase border-b border-transparent hover:border-lyceum-gold pb-1">
+                More about the subjects &rarr;
+            </a>
+        </div>
+    </section>
+
+    <!-- Courses for you if... (Vellum Zoning) -->
+    <section class="py-24 bg-lyceum-vellum z-10 relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <h2 class="text-3xl md:text-5xl font-serif font-bold text-center text-gray-900 mb-24 content-obstacle tracking-tight">
+                The Lyceum courses are for you if:
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-16 items-center mb-24 content-obstacle">
+                <div class="order-2 md:order-1 text-left md:text-right pr-0 md:pr-12">
+                    <p class="text-xl md:text-2xl font-serif text-gray-800 leading-relaxed">
+                        You want Russian to be a meaningful language for your child and you want your child to be able to communicate fluently.
+                    </p>
+                </div>
+                <div class="order-1 md:order-2 overflow-hidden rounded-t-[5rem] rounded-b-[1rem] shadow-soft group cursor-pointer">
+                    <img src="https://optim.tildacdn.one/tild3138-6530-4339-b662-646139303938/-/format/webp/2022-081.jpg.webp" alt="Child learning" class="w-full h-96 object-cover lyceum-image-mask transition-transform duration-1000 ease-out">
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-16 items-center content-obstacle">
+                <div class="overflow-hidden rounded-b-[5rem] rounded-t-[1rem] shadow-soft group cursor-pointer">
+                    <img src="https://optim.tildacdn.one/tild6266-3132-4436-b965-396232663261/-/format/webp/2023-001.jpg.webp" alt="Children interact" class="w-full h-96 object-cover lyceum-image-mask transition-transform duration-1000 ease-out">
+                </div>
+                <div class="pl-0 md:pl-12">
+                    <p class="text-xl md:text-2xl font-serif text-gray-800 leading-relaxed">
+                        You are looking for unconventional, interactive lessons which your child is eager to attend and feels comfortable in.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subjects Accordion Section (Crisp White Zoning for legibility) -->
+    <section id="subjects" class="py-24 bg-white relative overflow-hidden z-10 scroll-mt-24">
+        <div class="max-w-3xl mx-auto px-6 lg:px-8 relative content-obstacle">
+            <h2 class="text-4xl lg:text-5xl font-serif font-bold text-center text-gray-900 mb-16 tracking-tight">Subjects</h2>
+            
+            <div class="space-y-0 border-t border-gray-200/80">
+                <!-- Accordion Item 1 -->
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-2xl font-serif font-medium text-gray-900 group-hover:text-lyceum-blue transition-colors">Russian</span>
+                        <!-- Minimalist Plus Icon -->
+                        <div class="relative w-5 h-5 flex items-center justify-center">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed text-lg pr-12">
+                            Development of speaking, reading, and writing skills through engaging literature, interactive games, and structured grammar exercises tailored for bilingual children.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 2 -->
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-2xl font-serif font-medium text-gray-900 group-hover:text-lyceum-blue transition-colors">Math</span>
+                        <div class="relative w-5 h-5 flex items-center justify-center">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed text-lg pr-12">
+                            Logic puzzles, arithmetic, and problem-solving using the Russian methodological approach, fostering analytical thinking in a fun environment.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 3 -->
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-2xl font-serif font-medium text-gray-900 group-hover:text-lyceum-blue transition-colors">Science</span>
+                        <div class="relative w-5 h-5 flex items-center justify-center">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed text-lg pr-12">
+                            Hands-on experiments and exploration of the natural world, biology, and basic physics concepts to expand vocabulary and curiosity.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Accordion Item 4 -->
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-2xl font-serif font-medium text-gray-900 group-hover:text-lyceum-blue transition-colors">Art, music and drama</span>
+                        <div class="relative w-5 h-5 flex items-center justify-center">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed text-lg pr-12">
+                            Unleashing creativity through painting, theatrical performances, and musical activities, essential for emotional intellect and confident communication.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proactive Scroll-Linked Photogallery (Vellum Zoning) -->
+    <section id="gallery" class="py-24 bg-lyceum-vellum overflow-hidden relative z-10 scroll-mt-24">
+        <div class="max-w-[90rem] mx-auto px-4 content-obstacle">
+            <h2 class="text-4xl lg:text-5xl font-serif font-bold text-center text-gray-900 mb-16 tracking-tight">Moments</h2>
+            
+            <div class="bg-white rounded-[2.5rem] py-12 px-4 shadow-soft relative overflow-hidden border border-gray-100">
+                <!-- Track 1 (Moves Left) -->
+                <div class="marquee-track gap-6 mb-6 items-center" id="marquee-track-1">
+                    <div class="gallery-image w-80 h-56 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3631-6363-4533-b462-363463636330/-/format/webp/2022-090.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-64 h-72 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3037-3030-4335-b965-623561623962/-/format/webp/2023-003.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-96 h-64 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild6635-3532-4334-b439-636431323032/-/format/webp/DSC03603.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-72 h-64 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3261-3661-4338-a433-633034363262/-/format/webp/2023-030.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <!-- Duplicates for seamless loop -->
+                    <div class="gallery-image w-80 h-56 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3631-6363-4533-b462-363463636330/-/format/webp/2022-090.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-64 h-72 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3037-3030-4335-b965-623561623962/-/format/webp/2023-003.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <!-- Track 2 (Moves Right) -->
+                <div class="marquee-track gap-6 items-center flex-row-reverse" id="marquee-track-2">
+                    <div class="gallery-image w-72 h-64 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3231-6532-4730-b633-613866336331/-/format/webp/_MG_6159.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-96 h-72 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3166-3336-4830-a138-333830383365/-/format/webp/20210515-_MG_7092.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-64 h-56 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3138-6530-4339-b662-646139303938/-/format/webp/2022-081.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-80 h-64 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3361-3963-4234-a665-326434626537/-/format/webp/RG_september_2020156.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                     <!-- Duplicates for seamless loop -->
+                     <div class="gallery-image w-72 h-64 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3231-6532-4730-b633-613866336331/-/format/webp/_MG_6159.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                    <div class="gallery-image w-96 h-72 rounded-2xl overflow-hidden shadow-sm shrink-0">
+                        <img src="https://optim.tildacdn.one/tild3166-3336-4830-a138-333830383365/-/format/webp/20210515-_MG_7092.jpg.webp" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why we succeed (White Zoning) -->
+    <section id="philosophy" class="py-24 bg-white relative z-10 border-t border-gray-100 scroll-mt-24">
+        <div class="max-w-3xl mx-auto px-6 lg:px-8 content-obstacle relative z-10">
+            <h2 class="text-xs font-bold text-center text-lyceum-blue uppercase tracking-[0.2em] mb-4">
+                Philosophy
+            </h2>
+            <h3 class="text-3xl md:text-4xl font-serif font-bold text-center text-gray-900 mb-16 tracking-tight">
+                How we do it, why do we succeed?
+            </h3>
+            
+            <div class="space-y-0 border-t border-gray-200/80">
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-lg font-bold text-gray-800 uppercase tracking-widest group-hover:text-lyceum-blue transition-colors text-left pr-4">Environment. Multidisciplinary Approach.</span>
+                        <div class="relative w-4 h-4 flex items-center justify-center shrink-0">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed pr-12">
+                            We create an immersive environment where subjects overlap, reinforcing vocabulary across different contexts to mirror natural language acquisition.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-lg font-bold text-gray-800 uppercase tracking-widest group-hover:text-lyceum-blue transition-colors text-left pr-4">A System of Meaningful Contacts</span>
+                        <div class="relative w-4 h-4 flex items-center justify-center shrink-0">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed pr-12">
+                            Small group sizes ensure personalized attention, fostering deep connections between peers and teachers to build confidence in speaking.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-b border-gray-200/80">
+                    <button class="accordion-button w-full py-8 flex justify-between items-center focus:outline-none group" onclick="toggleAccordion(this)">
+                        <span class="text-lg font-bold text-gray-800 uppercase tracking-widest group-hover:text-lyceum-blue transition-colors text-left pr-4">Positive Vibes</span>
+                        <div class="relative w-4 h-4 flex items-center justify-center shrink-0">
+                            <div class="acc-icon-h absolute w-full h-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                            <div class="acc-icon-v absolute h-full w-[2px] bg-gray-400 group-hover:bg-lyceum-blue transition-colors rounded-full"></div>
+                        </div>
+                    </button>
+                    <div class="accordion-content">
+                        <p class="pb-8 text-gray-600 font-light leading-relaxed pr-12">
+                            A warm, welcoming atmosphere where making mistakes is part of learning, ensuring kids associate the Russian language with joy and creativity.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacts block (Dark Zone Bookend) -->
+    <section id="contacts" class="py-24 bg-lyceum-blue text-center content-obstacle relative z-10 scroll-mt-24" data-theme="dark">
+        <h3 class="text-2xl md:text-3xl font-bold text-white mb-8 font-sans tracking-wide">
+            1, Bardwell road, Oxford, OX2 6SU
+        </h3>
+        <div class="w-12 h-[2px] bg-lyceum-gold mx-auto mb-8"></div>
+        <p class="text-blue-100 font-light text-lg mb-2 tracking-wide">WhatsApp +44 7835 734 572</p>
+        <p class="text-blue-100 font-light text-lg tracking-wide">russianlyceumoxford@gmail.com</p>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-lyceum-blue text-white py-10 relative z-20 border-t border-blue-800/50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
+            <p class="text-xs font-light opacity-80 mb-6 md:mb-0 tracking-wider">© 2024 RUSSIAN LYCEUM OXFORD</p>
+            
+            <div class="flex space-x-8 mb-6 md:mb-0">
+                <a href="#" class="hover:text-lyceum-gold transition-transform duration-300 hover:scale-110">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </a>
+                <a href="#" class="hover:text-lyceum-gold transition-transform duration-300 hover:scale-110">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                </a>
+            </div>
+
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-xs font-bold uppercase tracking-[0.2em] hover:text-lyceum-gold transition-colors flex items-center gap-2">
+                Back to top &uarr;
+            </button>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // --- Accordion Logic ---
+        function toggleAccordion(button) {
+            const content = button.nextElementSibling;
+            const isActive = button.classList.contains('active');
+            
+            // Close all
+            document.querySelectorAll('.accordion-button').forEach(btn => {
+                btn.classList.remove('active');
+                btn.nextElementSibling.style.maxHeight = null;
+                btn.nextElementSibling.classList.remove('active');
+            });
+
+            // Open clicked if it wasn't active
+            if (!isActive) {
+                button.classList.add('active');
+                content.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // --- Proactive Marquee Gallery Logic ---
+        const track1 = document.getElementById('marquee-track-1');
+        const track2 = document.getElementById('marquee-track-2');
+        let mPos1 = 0;
+        let mPos2 = 0;
+        let targetSpeed = 0.5;
+        let currentSpeed = 0.5;
+        let lastScrollY = window.scrollY;
+
+        window.addEventListener('scroll', () => {
+            const scrollDelta = window.scrollY - lastScrollY;
+            targetSpeed = 0.5 + Math.abs(scrollDelta) * 0.1;
+            lastScrollY = window.scrollY;
+            
+            if (targetSpeed > 15) targetSpeed = 15; 
+            
+            clearTimeout(window.speedReset);
+            window.speedReset = setTimeout(() => {
+                targetSpeed = 0.5;
+            }, 100);
+        });
+
+        function animateMarquee() {
+            currentSpeed += (targetSpeed - currentSpeed) * 0.1;
+            mPos1 -= currentSpeed;
+            mPos2 += currentSpeed; 
+
+            if (mPos1 <= -1500) mPos1 = 0;
+            if (mPos2 >= 1500) mPos2 = 0;
+
+            track1.style.transform = `translate3d(${mPos1}px, 0, 0)`;
+            track2.style.transform = `translate3d(${mPos2}px, 0, 0)`;
+
+            requestAnimationFrame(animateMarquee);
+        }
+        animateMarquee();
+
+
+        // --- Dynamic Ambient Boat Physics (Refined Waves & Margins) ---
+        const boat = document.getElementById('sailing-boat');
+        const canvas = document.getElementById('boat-trail');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let trail = [];
+        let frameCount = 0;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let px = width / 2;
+        let py = height / 4;
+        // Favor horizontal start direction
+        let vx = (Math.random() > 0.5 ? 1 : -1) * 0.8; 
+        let vy = 0; 
+        
+        const MAX_SPEED = 1.2; 
+        const AVOID_RADIUS = 200; 
+        const MARGIN = 80; 
+        
+        const obstacleNodes = document.querySelectorAll('.content-obstacle');
+        const darkZones = document.querySelectorAll('[data-theme="dark"]');
+
+        function updateBoat() {
+            frameCount++;
+            let ax = 0;
+            let ay = 0;
+
+            // 1. Avoid Text Blocks (Obstacles)
+            obstacleNodes.forEach(obs => {
+                const rect = obs.getBoundingClientRect();
+                if (rect.top > height + 200 || rect.bottom < -200) return;
+
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                
+                const dx = px - cx;
+                const dy = py - cy;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                const obsRadius = Math.max(rect.width, rect.height) / 2;
+
+                if (dist < obsRadius + AVOID_RADIUS) {
+                    const force = Math.pow(1 - (dist / (obsRadius + AVOID_RADIUS)), 2); 
+                    ax += (dx / dist) * force * 0.2;
+                    ay += (dy / dist) * force * 0.15; // Push vertically slightly less
+                }
+            });
+
+            // 2. Viewport Bounding (Refined Margins)
+            if (px < MARGIN) ax += 0.08; // Strong push away from left edge
+            if (px > width - (MARGIN * 2)) ax -= 0.1; // Push away from right edge earlier and harder
+            
+            // Vertical bounding
+            if (py < MARGIN) ay += 0.04;
+            if (py > height - MARGIN) ay -= 0.04;
+
+            // 3. Ambient Drift (Horizontal Waves)
+            ax += (Math.random() - 0.5) * 0.02; // Mostly horizontal wandering
+            // Create a gentle sine wave for vertical movement based on frameCount
+            ay += Math.sin(frameCount * 0.02) * 0.005; 
+
+            // Update velocity
+            vx += ax;
+            vy += ay;
+            
+            // Dampen vertical velocity to keep the wave motion relatively flat
+            vy *= 0.95; 
+
+            // Normalize velocity
+            const speed = Math.sqrt(vx*vx + vy*vy);
+            if (speed > MAX_SPEED) {
+                vx = (vx / speed) * MAX_SPEED;
+                vy = (vy / speed) * MAX_SPEED;
+            } else if (speed < 0.3) {
+                vx *= 1.1;
+                vy *= 1.1;
+            }
+
+            // Update position
+            px += vx;
+            py += vy;
+
+            // --- Spatial Awareness: Dynamic Zone Checking ---
+            let isOverDarkZone = false;
+            let currentWakeColor = 'rgba(10, 59, 136, '; // Default Oxford Blue prefix
+            
+            darkZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                if (py > rect.top && py < rect.bottom && px > rect.left && px < rect.right) {
+                    isOverDarkZone = true;
+                }
+            });
+
+            if (isOverDarkZone) {
+                boat.style.filter = 'brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,0.3))';
+                currentWakeColor = 'rgba(255, 255, 255, ';
+            } else {
+                boat.style.filter = 'brightness(0) saturate(100%) invert(18%) sepia(87%) saturate(2335%) hue-rotate(210deg) brightness(90%) contrast(97%) opacity(0.85)';
+                currentWakeColor = 'rgba(10, 59, 136, ';
+            }
+
+            // Calculate Visual Rotation & Flipping
+            const flip = vx < 0 ? -1 : 1;
+            const tilt = vy * 12 * flip; // Tilt naturally aligns with the wave
+            boat.style.transform = `translate(${px}px, ${py}px) scaleX(${flip}) rotate(${tilt}deg)`;
+
+            // --- Draw the Wake ---
+            if (frameCount % 12 === 0) {
+                const tailX = px + 70; 
+                const tailY = py + 70; 
+                trail.push({ x: tailX, y: tailY, alpha: 0.8, colorPrefix: currentWakeColor });
+            }
+
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = trail.length - 1; i >= 0; i--) {
+                const p = trail[i];
+                p.alpha -= 0.003; 
+                
+                if (p.alpha <= 0) {
+                    trail.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `${p.colorPrefix}${p.alpha})`; 
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(updateBoat);
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => requestAnimationFrame(updateBoat), 200);
+        });
+
+    </script>
+</body>
+</html>
